@@ -460,10 +460,13 @@
       });
     };
     wrap(el);
-    gsap.fromTo(el.querySelectorAll(".w"), { opacity: 0.14 }, {
-      opacity: 1, stagger: 0.06, ease: "none",
-      scrollTrigger: { trigger: el, start: "top 82%", end: "bottom 50%", scrub: true },
-    });
+    // Lectura palabra por palabra: cada palabra se enciende cuando termina la anterior,
+    // a lo largo de un recorrido amplio para que el texto se "lea" al bajar.
+    const words = el.querySelectorAll(".w");
+    gsap.set(words, { opacity: 0.12 });
+    gsap.timeline({
+      scrollTrigger: { trigger: el, start: "top 85%", end: "bottom 25%", scrub: 0.6 },
+    }).to(words, { opacity: 1, duration: 1, ease: "power1.in", stagger: { each: 0.55 } });
   });
 
   /* ---- Cifras que cuentan ---- */
