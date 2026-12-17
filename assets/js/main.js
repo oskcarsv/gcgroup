@@ -360,7 +360,7 @@
 
   /* =======================================================
      EXPERIENCIA DE SCROLL
-     Lenis (scroll suave) + GSAP ScrollTrigger.
+     GSAP ScrollTrigger sobre scroll nativo.
      Si las librerías no cargan o el usuario prefiere menos
      movimiento, el sitio funciona igual sin ellas.
      ======================================================= */
@@ -381,23 +381,10 @@
 
   const { gsap, ScrollTrigger } = window;
   gsap.registerPlugin(ScrollTrigger);
+  ScrollTrigger.config({ ignoreMobileResize: true });
   document.documentElement.classList.add("has-motion");
 
-  // Scroll suave
-  if (window.Lenis) {
-    const lenis = new window.Lenis({ lerp: 0.09, wheelMultiplier: 0.95 });
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add((time) => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
-    document.querySelectorAll('a[href^="#"]').forEach((a) => {
-      a.addEventListener("click", (e) => {
-        const target = document.querySelector(a.getAttribute("href"));
-        if (!target) return;
-        e.preventDefault();
-        lenis.scrollTo(target, { offset: a.getAttribute("href") === "#inicio" ? -200 : -40, duration: 1.4 });
-      });
-    });
-  }
+  // Scroll nativo (sin Lenis): más fluido y confiable en trackpad, mouse y móvil.
 
   const ease = "expo.out";
 
@@ -410,7 +397,7 @@
     .from(".tile", { clipPath: "inset(100% 0% 0% 0%)", duration: 1.4, ease }, 0.5)
     .from(".tile img", { scale: 1.3, duration: 1.8, ease }, 0.5)
     .from(".sq", { scale: 0, duration: 0.9, stagger: 0.12, ease: "back.out(1.6)" }, 0.8)
-    .from(".signal__canvas", { opacity: 0, duration: 1.6, ease: "power2.out" }, 0.3);
+    .from(".signal__photo", { scale: 1.08, opacity: 0, duration: 1.8, ease: "power2.out" }, 0.4);
 
   /* ---- Parallax suave ---- */
   gsap.utils.toArray("[data-speed]").forEach((el) => {
@@ -429,20 +416,26 @@
     });
   });
 
-  /* ---- La señal se convierte en la ciudad ---- */
+  /* ---- La foto se abre de enmarcada a todo el ancho (sin fijar la página) ---- */
   const mm = gsap.matchMedia();
+  // El marco inicial coincide con los bordes de la retícula
+  const padPx = () => {
+    const w = document.querySelector(".hero .wrap");
+    return w ? w.getBoundingClientRect().left + parseFloat(getComputedStyle(w).paddingLeft) : 48;
+  };
   mm.add("(min-width: 901px)", () => {
     gsap.timeline({
-      scrollTrigger: { trigger: ".signal-wrap", start: "center center", end: "+=110%", scrub: 0.8, pin: true, anticipatePin: 1 },
+      scrollTrigger: { trigger: ".signal", start: "top bottom", end: "top 20%", scrub: true, invalidateOnRefresh: true },
     })
-      .fromTo(".signal", { clipPath: "inset(0% 3.4% 0% 3.4%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", duration: 0.3 })
-      .fromTo(".signal__photo", { opacity: 1, clipPath: "inset(100% 0% 0% 0%)", scale: 1.12 }, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, ease: "power2.inOut", duration: 0.7 }, 0.15)
-      .to(".signal__meta span", { backgroundColor: "rgba(10,10,11,0.55)", duration: 0.3 }, 0.6);
+      .fromTo(".signal",
+        { clipPath: () => `inset(0px ${padPx()}px 0px ${padPx()}px)` },
+        { clipPath: "inset(0px 0px 0px 0px)", ease: "none" })
+      .fromTo(".signal__photo", { scale: 1.15 }, { scale: 1, ease: "none" }, 0);
   });
   mm.add("(max-width: 900px)", () => {
-    gsap.fromTo(".signal__photo", { opacity: 1, clipPath: "inset(100% 0% 0% 0%)" }, {
-      clipPath: "inset(0% 0% 0% 0%)", ease: "none",
-      scrollTrigger: { trigger: ".signal", start: "top 60%", end: "bottom 30%", scrub: true },
+    gsap.fromTo(".signal__photo", { scale: 1.12 }, {
+      scale: 1, ease: "none",
+      scrollTrigger: { trigger: ".signal", start: "top bottom", end: "bottom top", scrub: true },
     });
   });
 
@@ -501,7 +494,7 @@
     gsap.set(bars, { width: "0%" });
     gsap.set(steps, { opacity: 0.35 });
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: ".method", start: "bottom bottom", end: "+=140%", scrub: 0.6, pin: true, anticipatePin: 1 },
+      scrollTrigger: { trigger: ".steps", start: "top 85%", end: "bottom 50%", scrub: true },
     });
     steps.forEach((step, i) => {
       tl.to(step, { opacity: 1, duration: 0.15 }, i)
