@@ -506,6 +506,71 @@
     return () => gsap.set([...bars, ...steps], { clearProps: "all" });
   });
 
+  /* =======================================================
+     COREOGRAFÍA DE SCROLL (todo sobre scroll nativo, sin pins)
+     ======================================================= */
+  const takeOver = (els) => els.forEach((el) => { el.classList.remove("reveal"); el.style.transitionDelay = ""; });
+
+  // Barra de progreso de lectura
+  const progress = document.createElement("div");
+  progress.className = "progress";
+  progress.setAttribute("aria-hidden", "true");
+  document.body.appendChild(progress);
+  gsap.to(progress, {
+    scaleX: 1, ease: "none",
+    scrollTrigger: { trigger: document.documentElement, start: "top top", end: "bottom bottom", scrub: 0.3 },
+  });
+
+  // El hero se aleja con profundidad mientras entra la fotografía
+  gsap.to(".hero__grid", {
+    y: () => -window.innerHeight * 0.12, opacity: 0.25, ease: "none",
+    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+  });
+
+  // Títulos: cada línea sube desde una máscara, como en el hero
+  gsap.utils.toArray(".h2, .contact__title").forEach((h) => {
+    const parts = h.innerHTML.split(/<br\s*\/?>/i);
+    h.innerHTML = parts.map((t) => `<span class="line"><span>${t.trim()}</span></span>`).join("");
+    takeOver([h]);
+    gsap.from(h.querySelectorAll(".line > span"), {
+      yPercent: 110, duration: 1.3, stagger: 0.1, ease,
+      scrollTrigger: { trigger: h, start: "top 88%", once: true },
+    });
+  });
+
+  // Escenas de color: los bloques azul y negro se abren desde la retícula
+  gsap.utils.toArray(".practices, .labs, .contact").forEach((sec) => {
+    gsap.fromTo(sec,
+      { clipPath: () => `inset(0px ${padPx()}px 0px ${padPx()}px)` },
+      { clipPath: "inset(0px 0px 0px 0px)", ease: "none",
+        scrollTrigger: { trigger: sec, start: "top bottom", end: "top 25%", scrub: true, invalidateOnRefresh: true } });
+  });
+
+  // Columnas que se alinean al bajar: cada una llega a su ritmo
+  const lineUp = (selector, step) => {
+    gsap.utils.toArray(selector).forEach((grid) => {
+      const items = [...grid.children];
+      takeOver(items);
+      items.forEach((item, i) => {
+        gsap.fromTo(item, { y: () => (i % 4) * step() + step() * 0.6, opacity: 0 }, {
+          y: 0, opacity: 1, ease: "power1.out",
+          scrollTrigger: { trigger: grid, start: "top 95%", end: "top 35%", scrub: 0.4, invalidateOnRefresh: true },
+        });
+      });
+    });
+  };
+  const stepPx = () => Math.min(window.innerHeight * 0.08, 90);
+  lineUp(".stats, .practices__grid, .labs__grid, .insights__grid", stepPx);
+
+  // Industrias: cada fila entra desde la izquierda mientras traza su línea
+  gsap.utils.toArray(".rows li").forEach((row) => {
+    takeOver([row]);
+    gsap.from(row.querySelectorAll(".rows__name, .rows__tags, .arr"), {
+      x: -40, opacity: 0, duration: 1.1, stagger: 0.08, ease,
+      scrollTrigger: { trigger: row, start: "top 92%", once: true },
+    });
+  });
+
   /* ---- Imágenes que se revelan ---- */
   gsap.utils.toArray(".insight__art, .gallery__img, .product__visual, .person__photo").forEach((box) => {
     const inner = box.querySelector("img, canvas");

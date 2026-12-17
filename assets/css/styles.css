@@ -685,3 +685,13 @@ a:hover .arr, button:hover .arr { transform: translate(2px, -2px); }
 
 /* Anclas: compensar la barra fija */
 section[id] { scroll-margin-top: 4.5rem; }
+
+/* Barra de progreso de lectura */
+.progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60;
+  background: var(--blue); transform: scaleX(0); transform-origin: 0 50%;
+  pointer-events: none;
+}
+/* Títulos con máscara por línea */
+.h2 .line, .contact__title .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.h2 .line > span, .contact__title .line > span { display: inline-block; }
